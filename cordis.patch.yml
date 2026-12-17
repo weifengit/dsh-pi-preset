@@ -1,0 +1,96 @@
+# Pi 极简预设（唯一保留：pi-short-web）：贴近 pi coding agent 的极简 harness。
+#
+# 模型可见的是「短 persona（内联紧凑工具 JSON 契约）+ AGENTS.md + 少量工具」：
+#   pi-short-web —— 持久 shell + 内置 read/write/edit/apply_patch + web_search / web_fetch + read_image
+# 注意：persona 保持 complete: true —— 只发短 persona 省 token；工具调用 JSON 纪律与 edit/apply_patch 契约内联在 prefix 里。
+#
+# 跨平台：shell 行按 process.platform 分派，macOS/Linux 走 bash，Windows 走 pwsh。
+# 宿主服务（会话、审批、沙箱、模型路由、web provider）不在这里；下面只挂失败重试插件。
+# 失败重试：MALFORMED_RESPONSE 自动重试并注入极短纠正上下文（常态 0 token）。
+- insert:
+    - id: pi-retry-hint
+      name: '@local/dsh-pi-preset/retry-hint'
+
+
+
+# 唯一预设 pi-short-web：持久 shell + 内置 read/write/edit/apply_patch + web_search / web_fetch + read_image。
+- insert:
+    - id: preset-pi-short-web
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: pi-short-web
+        name: Pi（联网 · 识图）
+        description: 极简提示词 + 持久 shell + 内置 read/write/edit/apply_patch + web_search/web_fetch + read_image。
+        order: 7
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                You are a coding agent. You work in a terminal on the user's machine.
+
+                Use the tools to inspect and change the workspace:
+                - read files before editing them.
+                - prefer small, verifiable changes over large rewrites.
+                - run the checks that match the change, and fix failures before reporting done.
+
+                You may search the web and fetch URLs when the task needs current or external facts, and read images the user attaches or paths you are given.
+
+                Answer with the result and the evidence (paths, commands, output, sources). Do not narrate process.
+                {{model}}
+                Tool calls must be valid JSON: escape " and \ inside strings, close every ] and }, and emit exactly one tool call per message.
+
+                File changes: read a file before editing it.
+                - edit: {file_path, old_string, new_string, replace_all?} — exact literal replacement; old_string must be unique unless replace_all is true. Keep old_string/new_string short and split large changes across calls.
+                - apply_patch: {input: "*** Begin Patch ... *** End Patch"} — add/update/delete/move one or more files; give each hunk enough surrounding context. Prefer apply_patch for multi-line or multi-file changes.
+                - write: {file_path, content} replaces a whole file.
+                If a replacement is ambiguous or not found, re-read the file and retry with exact current text. Use bash/pwsh for search, delete, and rename.
+              complete: true
+              includeRuntimeContext: false
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 16384
+          - id: shell
+            name: cordis:group
+            group: true
+            isolate:
+              terminals: true
+            config:
+              - id: pty
+                name: '@deepseek-ai/dsh-terminal'
+              - id: terminal-bash
+                name: '@deepseek-ai/dsh-terminal-bash'
+                disabled: !!js process.platform === 'win32'
+                config:
+                  timeoutMs: 300000
+              - id: bash
+                name: '@deepseek-ai/dsh-tool-bash-persistent'
+                disabled: !!js process.platform === 'win32'
+                config:
+                  timeoutMs: 300000
+                  description: |-
+                    Run a bash command and return its stdout/stderr. The shell is persistent: state such as cd and exported variables carries across calls. Provide `description` before `command`. Long output is truncated to its tail. Before any delete or move, verify the resolved absolute target path; guard shell variables with ${VAR:?}.
+              - id: terminal-pwsh
+                name: '@deepseek-ai/dsh-terminal-bash'
+                disabled: !!js process.platform !== 'win32'
+                config:
+                  shellDialect: pwsh
+                  timeoutMs: 300000
+              - id: pwsh
+                name: '@deepseek-ai/dsh-tool-pwsh-persistent'
+                disabled: !!js process.platform !== 'win32'
+                config:
+                  timeoutMs: 300000
+                  description: |-
+                    Run a PowerShell command and return its stdout/stderr. The shell is persistent: state such as Set-Location and $env: variables carries across calls. Provide `description` before `command`. Use native Windows paths. Long output is truncated to its tail.
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              applyPatch: true
+              readImage: true
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              search: true
+              fetch: true

@@ -1,0 +1,15 @@
+{
+  "name": "@local/dsh-pi-preset",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./retry-hint": "./retry-hint.js"
+  },
+  "description": "Single minimal pi-style agent preset (pi-short-web) with built-in fs tools, apply_patch, and a MALFORMED_RESPONSE retry helper.",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
