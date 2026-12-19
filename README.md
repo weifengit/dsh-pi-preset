@@ -45,7 +45,7 @@ bash scripts/verify.sh
 | `package.json` / `cordis.patch.yml` / `retry-hint.js` | `pi-short-web` 预设插件包（保持极简，不新增工具） |
 | `payload/dsh/AGENTS.md` | 精简全局常驻规则（约 3.5 KB，六层索引 + 高频原则） |
 | `payload/dsh/skills/work-with-user/` | 协作八条约定 + AI 文档盘点脚本 |
-| `payload/dsh/skills/repo-git/` | 拉取/提交/推送/发版 skill + `git_ops.py` + pull/fetch/commit/push 术语说明 |
+| `payload/dsh/skills/repo-git/` | 拉取/提交/推送/发版 skill + `git_ops.py` |
 | `payload/dsh/hooks/` | `dsh-hooks.json` 模板、Stop 自动提交、PreToolUse 推送守卫 |
 | `payload/pi/` | Pi 的 CommandCode 模型配置和默认设置模板 |
 | `docs/six-layer-architecture.md` | 六层架构及规则归属 |

@@ -7,7 +7,7 @@
 - `~/.dsh/AGENTS.md`：从 6,076 字节压到约 **3,558 字节**（90 行 → 53 行，约 -41%）；只留六层路由索引、高频工作原则和 4 条硬禁止。
 - 两个全局 skill：
   - `~/.dsh/skills/work-with-user/SKILL.md`：118 行，描述 258 字符，含“触发/禁用于”，附 `scripts/scan_ai_docs.py`。
-  - `~/.dsh/skills/repo-git/SKILL.md`：89 行，描述 219 字符，附 `scripts/git_ops.py`（255 行）；含 pull/fetch/commit/push 四个词的区别。
+  - `~/.dsh/skills/repo-git/SKILL.md`：81 行，描述 219 字符，附 `scripts/git_ops.py`（255 行）。
 - hooks 全部迁到 `~/.dsh/hooks/`，不再依赖 `~/.claude`：
   - `dsh-hooks.json`：`PreToolUse`（`bash|pwsh` 匹配 `git-push-guard.py`）+ `Stop`（`dsh-auto-commit.sh`）。
   - `git-push-guard.py`：拦截 `git push`、`git -C <dir> push`、`cd <dir> && git push` 中指向别人仓库或归属不明的推送；自己的仓库静默放行（0 输出/0 token）。实测 `info_report` 放行、临时 `someoneelse` 仓库返回 `decision=deny`。
